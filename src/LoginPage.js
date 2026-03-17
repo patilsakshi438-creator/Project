@@ -10,6 +10,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false });
   const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const emailError = useMemo(() => {
     if (!touched.email) return "";
@@ -27,14 +29,41 @@ export default function LoginPage() {
 
   const isFormValid = !emailError && !passwordError && email && password;
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setTouched({ email: true, password: true });
 
     if (!isFormValid) return;
 
-    // Simulate a login flow. Replace this with real authentication.
-    setSubmitted(true);
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:5000/api/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data?.message || "Login failed");
+      }
+
+      // Persist a mock token when "remember me" is checked
+      if (remember) {
+        localStorage.setItem("authToken", data.token);
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -113,6 +142,12 @@ export default function LoginPage() {
             ) : null}
           </div>
 
+          {error ? (
+            <p className="login-form__error" role="alert">
+              {error}
+            </p>
+          ) : null}
+
           <div className="login-form__actions">
             <label className="login-form__checkbox">
               <input
@@ -126,9 +161,9 @@ export default function LoginPage() {
             <button
               type="submit"
               className="btn btn--primary"
-              disabled={!isFormValid}
+              disabled={!isFormValid || isLoading}
             >
-              {submitted ? "Logged in" : "Sign in"}
+              {isLoading ? "Signing in…" : submitted ? "Logged in" : "Sign in"}
             </button>
           </div>
 
