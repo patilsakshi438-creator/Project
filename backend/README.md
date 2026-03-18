@@ -15,7 +15,6 @@ This backend is a demo server with MongoDB for user authentication.
 
 3. **Install dependencies**:
    ```bash
-   cd server
    npm install
    ```
 

@@ -209,6 +209,11 @@
   gap: 0.9rem;
 }
 
+.login-form__buttons {
+  display: flex;
+  gap: 0.9rem;
+}
+
 .login-form__checkbox {
   display: flex;
   align-items: center;

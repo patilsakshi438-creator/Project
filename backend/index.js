@@ -5,20 +5,18 @@ const mongoose = require("mongoose");
 const User = require("./models/User");
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
+//const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/project";
 
 // Connect to MongoDB
-mongoose.connect(MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
+console.log(`Connecting to MongoDB at ${MONGO_URI}`);
+mongoose.connect(MONGO_URI)
 .then(() => console.log("Connected to MongoDB"))
 .catch((err) => console.error("MongoDB connection error:", err));
 
 app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
-
 app.post("/api/login", async (req, res) => {
   const { email, password } = req.body;
 
@@ -109,7 +107,16 @@ app.post("/api/forgot-password", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   // eslint-disable-next-line no-console
   console.log(`Backend server running at http://localhost:${PORT}`);
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`Port ${PORT} is already in use. Please choose a different port or kill the process using port ${PORT}.`);
+  } else {
+    console.error('Server error:', err);
+  }
+  process.exit(1);
 });
